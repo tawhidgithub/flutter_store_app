@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../data/models/product_model.dart';
@@ -14,6 +15,7 @@ class HomeController extends GetxController {
 
   final isLoading = false.obs;
   final error = ''.obs;
+  final isDark = Get.isDarkMode.obs;
 
   @override
   void onInit() {
@@ -45,6 +47,11 @@ class HomeController extends GetxController {
           .toList();
       filteredProducts.assignAll(result);
     }
+  }
+
+  void toggleTheme() {
+    Get.changeThemeMode(isDark.value ? ThemeMode.light : ThemeMode.dark);
+    isDark.value = !isDark.value;
   }
 
   Future<void> fetchProducts() async {

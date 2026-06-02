@@ -14,6 +14,14 @@ class HomeView extends GetView<HomeController> {
       appBar: AppBar(
         title: const Text('Store'),
         centerTitle: true,
+        actions: [
+          Obx(() => IconButton(
+            onPressed: () => controller.toggleTheme(),
+            icon: Icon(
+              !controller.isDark.value ? Icons.light_mode : Icons.dark_mode,
+            ),
+          )),
+        ],
       ),
       body: Column(
         children: [
@@ -66,27 +74,31 @@ class HomeView extends GetView<HomeController> {
               }
 
               /// ✅ SUCCESS STATE
-              return ListView.builder(
-                itemCount: controller.filteredProducts.length,
-                padding: const EdgeInsets.all(12),
-                itemBuilder: (context, index) {
-                  final item = controller.filteredProducts[index];
-
-                  return GestureDetector(
-                    onTap: () => Get.toNamed(Routes.DETAILS, arguments: item),
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 12.0),
-                      child: ProductCard(
-                        image: item.image,
-                        title: item.title,
-                        price: item.price,
-                        rating: item.rating,
-                        isFavorite: controller.favorites.contains(item.id),
-                        onFavoriteToggle: () => controller.toggleFavorite(item.id),
+              return RefreshIndicator(
+                onRefresh:
+                controller.fetchProducts,
+                child: ListView.builder(
+                  itemCount: controller.filteredProducts.length,
+                  padding: const EdgeInsets.all(12),
+                  itemBuilder: (context, index) {
+                    final item = controller.filteredProducts[index];
+                
+                    return GestureDetector(
+                      onTap: () => Get.toNamed(Routes.DETAILS, arguments: item),
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12.0),
+                        child: ProductCard(
+                          image: item.image,
+                          title: item.title,
+                          price: item.price,
+                          rating: item.rating,
+                          isFavorite: controller.favorites.contains(item.id),
+                          onFavoriteToggle: () => controller.toggleFavorite(item.id),
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               );
             }),
           ),
